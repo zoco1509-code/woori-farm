@@ -18,6 +18,9 @@
   .desc { font-size: 13px; color: #888; margin-top: 4px; }
   .price { font-size: 15px; font-weight: 800; color: #f06400; margin-top: 8px; }
   .go { float: right; color: #ff8a3d; font-weight: 800; }
+  .search { width: 100%; padding: 16px 18px; margin-bottom: 18px; border: 2px solid #ff8a3d; border-radius: 16px; font-size: 17px; outline: none; background: #fff; }
+  .search:focus { box-shadow: 0 0 0 4px rgba(255,138,61,.18); }
+  .empty { display: none; text-align: center; color: #888; padding: 28px 0; font-size: 15px; }
 </style>
 </head>
 <body>
@@ -26,6 +29,8 @@
   <h1>ddubi.daily</h1>
   <p class="sub">생활 꿀템·쇼핑 정보</p>
   <p class="notice">이 페이지는 쿠팡 파트너스 활동의 일환으로, 링크를 통해 구매하시면 일정액의 수수료를 제공받습니다.</p>
+  <input class="search" id="search" type="search" inputmode="numeric" placeholder="🔎 상품 번호를 입력하세요 (예: 7)" aria-label="상품 번호 검색">
+  <p class="empty" id="empty">해당 번호의 상품이 없어요.</p>
 
   <a class="item" href="https://link.coupang.com/a/jQn4SsiBFY">
     <span class="go">보러가기 ›</span>
@@ -76,5 +81,23 @@
     <div class="price">34,900원</div>
   </a>
 </div>
+<script>
+  const input = document.getElementById('search');
+  const items = [...document.querySelectorAll('a.item')];
+  const empty = document.getElementById('empty');
+  input.addEventListener('input', () => {
+    const q = input.value.trim().replace(/[^0-9]/g, '');
+    let shown = 0;
+    items.forEach(item => {
+      const name = item.querySelector('.name').textContent;
+      const m = name.match(/\[(\d+)번\]/);
+      const num = m ? m[1] : '';
+      const hit = !q || num === q || num.startsWith(q);
+      item.style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    });
+    empty.style.display = shown ? 'none' : 'block';
+  });
+</script>
 </body>
 </html>
